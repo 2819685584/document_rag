@@ -20,7 +20,7 @@ def run_rag_completion(
     query_text: str,
     embedding_model: str = "text-embedding-ada-002", # [text-embedding-ada-002, BAAI/bge-en-icl]
     generative_model: str = "gpt-3.5-turbo", # [Qwen/Qwen3-235B-A22B, gpt-3.5-turbo, gpt-4o, deepseek-v3]
-    base_url: str = 'https://api.openai-hk.com/v1/chat/completions'
+    base_url: str = 'https://api.openai-hk.com/v1'
 ) -> str:
     """Run RAG completion using LLM models."""
     llm = OpenAI(
@@ -35,7 +35,7 @@ def run_rag_completion(
     # )
 
     embed_model = OpenAIEmbedding(
-        model_name=embedding_model,
+        model=embedding_model,
         api_key=os.getenv("OPENAI_API_KEY"),
         api_base = base_url
     )
@@ -140,7 +140,7 @@ def main():
         # Model selection
         generative_model = st.selectbox(
             "Generative Model",
-            ["Qwen/Qwen3-235B-A22B", "deepseek-ai/DeepSeek-V3"],
+            ["gpt-3.5-turbo", "deepseek-ai/DeepSeek-V3"],
             index=0
         )
         
@@ -159,8 +159,8 @@ def main():
             if uploaded_file != st.session_state.current_pdf:
                 st.session_state.current_pdf = uploaded_file
                 try:
-                    if not os.getenv("NEBIUS_API_KEY"):
-                        st.error("Missing Nebius API key")
+                    if not os.getenv("OPENAI_API_KEY"):
+                        st.error("Missing OPENAI_API_KEY")
                         st.stop()
                     
                     # Create temporary directory for the PDF
@@ -211,8 +211,8 @@ def main():
                     response = run_rag_completion(
                         st.session_state.documents,
                         prompt,
-                        generative_model,
                         embedding_model="text-embedding-ada-002",  # Fixed embedding model
+                        generative_model = generative_model,
                     )
                     st.session_state.messages.append({"role": "assistant", "content": response})
                     display_assistant_message(response)
